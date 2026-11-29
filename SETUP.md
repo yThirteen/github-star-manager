@@ -64,6 +64,8 @@ pnpm tauri:build
 
 构建产物位于 src-tauri/target/release/bundle/
 
+更新签名说明：`tauri.conf.json` 已开启 `createUpdaterArtifacts`，本地构建 updater 产物（`.sig`）需要私钥环境变量 `TAURI_SIGNING_PRIVATE_KEY`；未配置时请加 `--no-sign`，否则会报 `A public key has been found, but no private key`。`pnpm tauri:build:portable` 已内置 `--no-sign`。
+
 ### 4. 构建便携版
 
 ```bash
@@ -72,7 +74,7 @@ npm run tauri:build:portable
 pnpm tauri:build:portable
 ```
 
-便携版产物位于 dist/portable/，可直接分发使用。
+便携版产物位于 dist/portable/，可直接分发使用。便携版不支持应用内安装；升级时替换 exe，保留同目录的 `data/` 文件夹即可保留数据。
 
 ### 5. 多语言构建
 
@@ -83,6 +85,29 @@ pnpm build:multilang
 ```
 
 用于构建多语言安装程序。
+
+### 6. 应用内更新与发版
+
+Windows 安装版（NSIS）通过 `https://github.com/yThirteen/github-star-manage/releases/latest/download/latest.json` 检查更新；draft / prerelease 不会被 `releases/latest` 命中，必须发布正式版。更新包为 NSIS 安装包，下载后静默安装（`/P /R`）并自动重启；Windows 不再产出 MSI。
+
+仓库 Settings → Secrets and variables → Actions 需要配置：
+
+- `TAURI_SIGNING_PRIVATE_KEY`：私钥文件全文（必需）
+- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`：仅当私钥带密码时需要
+
+发版流程：
+
+1. `node scripts/bump-version.mjs 1.2.3`（同步 package.json / tauri.conf.json / Cargo.toml / Cargo.lock）
+2. 提交改动
+3. `git tag v1.2.3 && git push origin v1.2.3`
+4. CI 校验 tag 与版本号一致后构建，生成 draft Release（NSIS 安装包、`.sig`、`latest.json`、便携 zip）
+5. 在 GitHub 上手动 Publish 该 Release
+
+注意事项：
+
+- 私钥丢失后，已发布客户端将无法再自动更新，请离线备份 `~/.tauri/github-star-manager.key`。
+- 历史 Release 中的 `.msi` 建议删除，避免用户下载到无法写入 `<exe>/data` 的安装版。
+- NSIS passive 更新可能重置界面语言（已知风险，待真实升级复验）。
 
 
 ## 常见问题
