@@ -28,6 +28,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -59,6 +60,12 @@
   "plugins": {
     "shell": {
       "open": true
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkxNTFCMDAxN0YyNUFFOEUKUldTT3JpVi9BYkJSa1VRK2V0Si9wTUxjNEZMdkVTaEh6VktjZ2dFZmx5VG5NM1B4Y3hqUkxLZ04K",
+      "endpoints": [
+        "https://github.com/yThirteen/github-star-manage/releases/latest/download/latest.json"
+      ]
     }
   }
 }
