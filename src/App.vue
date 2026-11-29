@@ -32,14 +32,20 @@
     @close="handleAlertClose"
     @update:visible="alertVisible = $event"
   />
+
+  <!-- 应用更新对话框 -->
+  <UpdateDialog />
 </template>
 
 <script setup lang="ts">
-import { onErrorCaptured } from 'vue'
+import { onErrorCaptured, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { provideDialog } from './composables/useDialog'
+import { useSettingsStore } from './stores/settingsStore'
+import { useUpdaterStore } from './stores/updaterStore'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import AlertDialog from './components/AlertDialog.vue'
+import UpdateDialog from './components/UpdateDialog.vue'
 
 const { t } = useI18n()
 
@@ -67,6 +73,39 @@ const {
   alert,
   handleAlertClose,
 } = provideDialog()
+
+const settings = useSettingsStore()
+const updater = useUpdaterStore()
+
+// 启动后延迟检查更新：安装版询问后打开更新对话框，便携版只打开发布页
+onMounted(async () => {
+  await updater.init()
+  if (!settings.autoCheckUpdates || !updater.canCheck) return
+
+  window.setTimeout(async () => {
+    const found = await updater.check({ silent: true })
+    if (!found) return
+
+    if (updater.channel === 'portable') {
+      const confirmed = await confirm({
+        title: t('update.title'),
+        message: t('update.portablePrompt', { version: updater.availableVersion }),
+        confirmText: t('update.openRelease'),
+        cancelText: t('update.later'),
+      })
+      if (confirmed) await updater.openReleasePage()
+      return
+    }
+
+    const confirmed = await confirm({
+      title: t('update.title'),
+      message: t('update.foundPrompt', { version: updater.availableVersion }),
+      confirmText: t('update.install'),
+      cancelText: t('update.later'),
+    })
+    if (confirmed) updater.openDialog()
+  }, 3000)
+})
 
 // 将对话框方法暴露到全局，方便在任何地方使用
 if (typeof window !== 'undefined') {

@@ -24,6 +24,7 @@ const SETTING_KEYS = {
   starDeltaAutoShow: 'starDeltaAutoShow',
   maxFolderDepth: 'star.group.maxDepth',
   language: 'app.language',
+  autoCheckUpdates: 'updater.autoCheckUpdates',
 } as const
 
 const DEFAULT_MAX_FOLDER_DEPTH = 3
@@ -48,6 +49,8 @@ export const useSettingsStore = defineStore('settings', () => {
   const starDeltaAutoShow = ref<boolean>(true)
   const maxFolderDepth = ref<number>(DEFAULT_MAX_FOLDER_DEPTH)
   const language = ref<AppLocale>(resolveLocale(typeof navigator !== 'undefined' ? navigator.language : 'zh-CN'))
+  // 启动时自动检查更新（默认开启）
+  const autoCheckUpdates = ref<boolean>(true)
   
   // API 供应商
   const apiItems = ref<ApiItem[]>([])
@@ -80,6 +83,9 @@ export const useSettingsStore = defineStore('settings', () => {
 
     const savedLanguage = localStorage.getItem(SETTING_KEYS.language)
     language.value = resolveLocale(savedLanguage ?? language.value)
+
+    const savedAutoCheck = localStorage.getItem(SETTING_KEYS.autoCheckUpdates)
+    autoCheckUpdates.value = savedAutoCheck === null ? true : savedAutoCheck === 'true'
   }
   
   // 异步加载 API 配置（从数据库）
@@ -216,6 +222,11 @@ export const useSettingsStore = defineStore('settings', () => {
     localStorage.setItem(SETTING_KEYS.language, value)
   }
 
+  function setAutoCheckUpdates(value: boolean) {
+    autoCheckUpdates.value = value
+    localStorage.setItem(SETTING_KEYS.autoCheckUpdates, value ? 'true' : 'false')
+  }
+
   // 检查是否应该跳过链接确认（兼容旧代码）
   function shouldSkipLinkConfirm(): boolean {
     return skipLinkConfirm.value
@@ -277,6 +288,8 @@ export const useSettingsStore = defineStore('settings', () => {
     setMaxFolderDepth,
     language,
     setLanguage,
+    autoCheckUpdates,
+    setAutoCheckUpdates,
   }
 })
 

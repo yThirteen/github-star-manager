@@ -20,10 +20,44 @@
             {{ t('settings.about.description') }}
           </p>
           <div class="flex justify-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-            <span>{{ t('settings.about.version', { version: appVersion }) }}</span>
+            <span>{{ t('settings.about.version', { version: updater.currentVersion || appVersion }) }}</span>
             <span>•</span>
             <span>{{ t('settings.about.basedOn') }}</span>
           </div>
+        </div>
+
+        <!-- 更新 -->
+        <div
+          v-if="updater.channel === 'installed' || updater.channel === 'portable'"
+          class="border-b border-gray-200 dark:border-gray-700 pb-6"
+        >
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+              <span class="px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-700">
+                {{ t(`settings.about.channel.${updater.channel}`) }}
+              </span>
+              <span v-if="updateStatusText" class="text-gray-500 dark:text-gray-400">
+                {{ updateStatusText }}
+              </span>
+            </div>
+            <button
+              class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+              :disabled="updater.phase === 'checking' || updater.phase === 'downloading' || updater.phase === 'installing'"
+              @click="updater.check({ silent: false })"
+            >
+              {{ updater.phase === 'checking' ? t('settings.about.checking') : t('settings.about.checkUpdate') }}
+            </button>
+          </div>
+
+          <label class="mt-4 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <input
+              type="checkbox"
+              class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+              :checked="settings.autoCheckUpdates"
+              @change="onAutoCheckChange"
+            />
+            <span>{{ t('settings.about.autoCheck') }}</span>
+          </label>
         </div>
 
         <!-- 作者信息 -->
@@ -131,12 +165,26 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useDialog } from '@/composables/useDialog'
+import { useSettingsStore } from '@/stores/settingsStore'
+import { useUpdaterStore } from '@/stores/updaterStore'
 
 const { t } = useI18n()
 const { alert } = useDialog()
+const settings = useSettingsStore()
+const updater = useUpdaterStore()
 const appVersion = __APP_VERSION__
+
+const updateStatusText = computed(() => {
+  if (updater.phase === 'latest') return t('settings.about.upToDate')
+  if (updater.phase === 'error') return t('settings.about.checkFailed')
+  return ''
+})
+
+function onAutoCheckChange(event: Event) {
+  settings.setAutoCheckUpdates((event.target as HTMLInputElement).checked)
+}
 
 interface GitHubUser {
   login: string

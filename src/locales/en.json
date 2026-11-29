@@ -448,10 +448,39 @@
       },
       "version": "Version {version}",
       "basedOn": "Based on Vue 3 + Tauri",
+      "checkUpdate": "Check for updates",
+      "checking": "Checking…",
+      "upToDate": "You're on the latest version",
+      "checkFailed": "Failed to check for updates",
+      "autoCheck": "Check for updates on startup",
+      "channel": {
+        "installed": "Installed",
+        "portable": "Portable",
+        "unsupported": "Auto-update is not supported on this platform"
+      },
       "acknowledgments": {
         "title": "Acknowledgments",
         "description": "Thanks to all the developers who contributed to this project and the support of the open source community."
       }
+    }
+  },
+  "update": {
+    "title": "App Update",
+    "available": "Version {version} is available",
+    "released": "Released: {date}",
+    "foundPrompt": "Version {version} is available. Update now?",
+    "portablePrompt": "Version {version} is available. The portable build must be updated manually: download the new package and replace the exe, keeping the data folder. Open the releases page?",
+    "portableHint": "Portable builds cannot self-install. Download the new package, replace the exe, and keep the data folder to retain your data.",
+    "install": "Update now",
+    "later": "Later",
+    "openRelease": "Open releases page",
+    "downloading": "Downloading… {percent}%",
+    "installing": "Installing… the app will close",
+    "upToDate": "You're on the latest version",
+    "retry": "Retry",
+    "error": {
+      "network": "Failed to check for updates. Please check your network and try again.",
+      "generic": "Update failed: {message}"
     }
   },
   "groupList": {
