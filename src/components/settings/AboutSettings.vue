@@ -20,7 +20,7 @@
             {{ t('settings.about.description') }}
           </p>
           <div class="flex justify-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-            <span>{{ t('settings.about.version') }}</span>
+            <span>{{ t('settings.about.version', { version: appVersion }) }}</span>
             <span>•</span>
             <span>{{ t('settings.about.basedOn') }}</span>
           </div>
@@ -136,6 +136,7 @@ import { useDialog } from '@/composables/useDialog'
 
 const { t } = useI18n()
 const { alert } = useDialog()
+const appVersion = __APP_VERSION__
 
 interface GitHubUser {
   login: string

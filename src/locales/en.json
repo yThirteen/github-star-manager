@@ -446,7 +446,7 @@
         "title": "Open Source License",
         "description": "This project is licensed under the MIT License, allowing free use, modification, and distribution."
       },
-      "version": "Version 1.0.0",
+      "version": "Version {version}",
       "basedOn": "Based on Vue 3 + Tauri",
       "acknowledgments": {
         "title": "Acknowledgments",
