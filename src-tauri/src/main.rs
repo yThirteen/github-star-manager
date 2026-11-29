@@ -7,6 +7,7 @@ use commands::github::*;
 use commands::ai::*;
 use commands::db::*;
 use commands::system::*;
+use commands::updater::*;
 
 fn main() {
     tauri::Builder::default()
@@ -25,6 +26,7 @@ fn main() {
             get_available_languages,
             set_install_language,
             get_install_language,
+            get_update_channel,
             // GitHub 相关
             fetch_stars,
             fetch_release,
