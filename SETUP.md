@@ -64,7 +64,7 @@ pnpm tauri:build
 
 构建产物位于 src-tauri/target/release/bundle/
 
-更新签名说明：`tauri.conf.json` 已开启 `createUpdaterArtifacts`，本地构建 updater 产物（`.sig`）需要私钥环境变量 `TAURI_SIGNING_PRIVATE_KEY`；未配置时请加 `--no-sign`，否则会报 `A public key has been found, but no private key`。`pnpm tauri:build:portable` 已内置 `--no-sign`。
+更新签名说明：`tauri.conf.json` 已开启 `createUpdaterArtifacts`，本地构建 updater 产物（`.sig`）需要私钥环境变量 `TAURI_SIGNING_PRIVATE_KEY` 与密码 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`；未配置时请加 `--no-sign`，否则会报 `A public key has been found, but no private key`。`pnpm tauri:build:portable` 已内置 `--no-sign`。
 
 ### 4. 构建便携版
 
@@ -93,7 +93,7 @@ Windows 安装版（NSIS）通过 `https://github.com/yThirteen/github-star-mana
 仓库 Settings → Secrets and variables → Actions 需要配置：
 
 - `TAURI_SIGNING_PRIVATE_KEY`：私钥文件全文（必需）
-- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`：仅当私钥带密码时需要
+- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`：私钥密码（必需）。tauri-cli 2.9.6 对空密码私钥会报 `incorrect updater private key password: Wrong password for that key`，所以私钥必须设置非空密码。
 
 发版流程：
 
@@ -105,7 +105,7 @@ Windows 安装版（NSIS）通过 `https://github.com/yThirteen/github-star-mana
 
 注意事项：
 
-- 私钥丢失后，已发布客户端将无法再自动更新，请离线备份 `~/.tauri/github-star-manager.key`。
+- 私钥丢失后，已发布客户端将无法再自动更新，请离线备份 `~/.tauri/github-star-manager.key` 与对应密码。
 - 历史 Release 中的 `.msi` 建议删除，避免用户下载到无法写入 `<exe>/data` 的安装版。
 - NSIS passive 更新可能重置界面语言（已知风险，待真实升级复验）。
 
