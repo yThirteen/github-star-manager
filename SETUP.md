@@ -95,13 +95,22 @@ Windows 安装版（NSIS）通过 `https://github.com/yThirteen/github-star-mana
 - `TAURI_SIGNING_PRIVATE_KEY`：私钥文件全文（必需）
 - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`：私钥密码（必需）。tauri-cli 2.9.6 对空密码私钥会报 `incorrect updater private key password: Wrong password for that key`，所以私钥必须设置非空密码。
 
-发版流程：
+发版流程（推荐用脚本，自动完成版本分支、版本同步、检查、提交与 tag）：
 
-1. `node scripts/bump-version.mjs 1.2.3`（同步 package.json / tauri.conf.json / Cargo.toml / Cargo.lock）
-2. 提交改动
-3. `git tag v1.2.3 && git push origin v1.2.3`
-4. CI 校验 tag 与版本号一致后构建，生成 draft Release（NSIS 安装包、`.sig`、`latest.json`、便携 zip）
-5. 在 GitHub 上手动 Publish 该 Release
+1. 确认在 `main`、工作区干净、开发改动已提交。
+2. 预览：`pnpm release 1.2.0 --dry-run`（只打印步骤，不做任何改动）。
+3. 生成版本分支与 tag：`pnpm release 1.2.0`
+   - 从 `main` 创建 `release/v1.2.0`
+   - 同步 package.json / tauri.conf.json / Cargo.toml / Cargo.lock
+   - 跑 `pnpm test:version`、`cargo test`、`pnpm build`（`--skip-checks` 可跳过）
+   - 提交 `chore(release): v1.2.0`，打 annotated tag `v1.2.0`
+4. 检查无误后推送：脚本会打印两条 `git push`；也可直接 `pnpm release 1.2.0 --push`（默认交互确认，`--yes` 免确认）。
+5. CI 校验 tag 与版本号一致后构建，生成 draft Release（NSIS 安装包、`.sig`、`latest.json`、便携 zip）。
+6. 在 GitHub 上手动 Publish 该 Release。
+
+手工兜底（脚本不可用时）：`node scripts/bump-version.mjs 1.2.3` → 提交 → `git tag v1.2.3` → push tag。
+
+脚本约束：默认不推送；推送前用 `git ls-remote` 确认远端无同名 tag，绝不 force；失败时打印回滚命令（`git switch main`、`git branch -D release/vX.Y.Z`、`git tag -d vX.Y.Z`，已推送时附远端删除命令）。`--merge-back` 会在推送后把 release 分支快进合并回 `main` 并推送，默认关闭。
 
 注意事项：
 
