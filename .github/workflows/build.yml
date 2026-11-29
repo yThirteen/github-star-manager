@@ -59,3 +59,22 @@ jobs:
           prerelease: false
           includeDebug: false
           includeRelease: true
+
+      # 便携版不在 tauri bundler 的产物里：这里把 target/release 的可执行文件
+      # 单独打包成 zip，再追加到同一个 Release 上（Windows 任务执行，其余平台跳过）
+      - name: Package portable build (Windows only)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/prepare-portable.mjs
+          $version = node -p "require('./src-tauri/tauri.conf.json').version"
+          $name = "GitHub.Star.Manager_${version}_Windows_x64-portable.zip"
+          # Ship only runtime files; drop pdb/d/lib and other build intermediates
+          $payload = (Get-ChildItem dist/portable -File |
+            Where-Object { $_.Extension -notin '.pdb', '.d', '.lib', '.exp', '.ilk' }).FullName
+          $payload | ForEach-Object { Get-Item $_ | Select-Object Name, Length }
+          Compress-Archive -Path $payload -DestinationPath $name -Force
+          Get-Item $name | Format-List Name, Length
+          gh release upload "${{ github.ref_name }}" $name --clobber --repo "${{ github.repository }}"
