@@ -4,7 +4,7 @@
  *
  * 用法：
  *   node scripts/bump-version.mjs 1.2.3        # 写入四处
- *   node scripts/bump-version.mjs --check      # 列出四处版本
+ *   node scripts/bump-version.mjs --check      # 校验四处版本一致
  *   node scripts/bump-version.mjs --check 1.2.3 # 校验四处都等于 1.2.3
  *
  * 设计约束：只改版本字段，不重排 JSON、不动 Cargo.lock 其它 package。
@@ -87,6 +87,22 @@ function main(argv) {
       readVersion(kind, readFileSync(path.join(ROOT, rel), 'utf8')),
     ])
     for (const [rel, version] of versions) console.log(`${rel}: ${version}`)
+
+    if (!check) {
+      console.error('缺少目标版本号：node scripts/bump-version.mjs <x.y.z>')
+      process.exit(1)
+    }
+
+    const [firstRel, firstVersion] = versions[0]
+    const mismatched = versions.filter(([, version]) => version !== firstVersion)
+    if (mismatched.length) {
+      console.error(
+        `四处版本不一致（${firstRel}=${firstVersion}）：` +
+          mismatched.map(([rel, version]) => `${rel}=${version}`).join(', '),
+      )
+      process.exit(1)
+    }
+    console.log(`版本一致：${firstVersion}`)
     return
   }
 
