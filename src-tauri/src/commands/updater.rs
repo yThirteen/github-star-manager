@@ -60,6 +60,37 @@ pub(crate) fn normalize_location(raw: &str) -> String {
         .to_ascii_lowercase()
 }
 
+/// UninstallString 是否指向 NSIS 的 uninstall.exe（MSI 指向 MsiExec.exe）。
+pub(crate) fn uninstall_command_is_nsis(uninstall_string: &str) -> bool {
+    let raw = uninstall_string.trim();
+    let path = if let Some(rest) = raw.strip_prefix('"') {
+        match rest.find('"') {
+            Some(end) => &rest[..end],
+            None => rest,
+        }
+    } else {
+        raw.split_whitespace().next().unwrap_or("")
+    };
+    path.to_ascii_lowercase().ends_with("uninstall.exe")
+}
+
+/// 单条卸载注册表项是否对应“当前 exe 目录下的 NSIS 安装版”。
+/// 历史 MSI 条目（`WindowsInstaller=1` 或 UninstallString 为 MsiExec）必须排除，
+/// 否则会把 MSI 用户误判成安装版，更新时另装一份 NSIS 到默认目录。
+pub(crate) fn entry_matches(
+    display_name: &str,
+    install_location: &str,
+    uninstall_string: &str,
+    windows_installer: Option<u32>,
+    current_dir: &str,
+) -> bool {
+    display_name_matches(display_name)
+        && windows_installer != Some(1)
+        && uninstall_command_is_nsis(uninstall_string)
+        && !install_location.trim().is_empty()
+        && normalize_location(install_location) == current_dir
+}
+
 #[cfg(windows)]
 fn is_installed_dir(exe_dir: &Path) -> bool {
     use winreg::enums::{
@@ -93,17 +124,20 @@ fn is_installed_dir(exe_dir: &Path) -> bool {
                     Ok(value) => value,
                     Err(_) => continue,
                 };
-                if !display_name_matches(&display_name) {
-                    continue;
-                }
                 let install_location: String = match key.get_value("InstallLocation") {
                     Ok(value) => value,
                     Err(_) => continue,
                 };
-                if install_location.trim().is_empty() {
-                    continue;
-                }
-                if normalize_location(&install_location) == current {
+                let uninstall_string: String =
+                    key.get_value("UninstallString").unwrap_or_default();
+                let windows_installer: Option<u32> = key.get_value("WindowsInstaller").ok();
+                if entry_matches(
+                    &display_name,
+                    &install_location,
+                    &uninstall_string,
+                    windows_installer,
+                    &current,
+                ) {
                     return true;
                 }
             }
@@ -131,5 +165,46 @@ mod tests {
         );
         assert_eq!(super::normalize_location("C:/Apps/GSM"), "c:\\apps\\gsm");
         assert_eq!(super::normalize_location(""), "");
+    }
+
+    #[test]
+    fn nsis_uninstall_command_recognition() {
+        assert!(super::uninstall_command_is_nsis(
+            "\"C:\\\\Apps\\\\GSM\\\\uninstall.exe\""
+        ));
+        assert!(super::uninstall_command_is_nsis(
+            "C:/Apps/GSM/Uninstall.exe"
+        ));
+        assert!(!super::uninstall_command_is_nsis("MsiExec.exe /X{1234-5678}"));
+        assert!(!super::uninstall_command_is_nsis(""));
+    }
+
+    #[test]
+    fn msi_entry_is_rejected() {
+        let current = super::normalize_location("C:\\\\Apps\\\\GSM");
+        // 正常 NSIS 条目：目录一致 + uninstall.exe
+        assert!(super::entry_matches(
+            "GitHub Star Manager",
+            "\"C:\\\\Apps\\\\GSM\"",
+            "\"C:\\\\Apps\\\\GSM\\\\uninstall.exe\"",
+            None,
+            &current,
+        ));
+        // 历史 MSI 条目：目录同样一致，但 UninstallString 是 MsiExec
+        assert!(!super::entry_matches(
+            "GitHub Star Manager",
+            "C:\\\\Apps\\\\GSM",
+            "MsiExec.exe /X{1234-5678}",
+            Some(1),
+            &current,
+        ));
+        // 目录不一致
+        assert!(!super::entry_matches(
+            "GitHub Star Manager",
+            "C:\\\\Other",
+            "\"C:\\\\Other\\\\uninstall.exe\"",
+            None,
+            &current,
+        ));
     }
 }

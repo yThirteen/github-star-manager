@@ -25,8 +25,8 @@ export type UpdateErrorCode = '' | 'network' | 'generic'
 export const RELEASES_URL =
   'https://github.com/yThirteen/github-star-manage/releases/latest'
 
-// tauri-plugin-updater 的 check.timeout 单位是秒
-const CHECK_TIMEOUT_SECONDS = 15
+// tauri-plugin-updater 的 check.timeout 单位是毫秒
+const CHECK_TIMEOUT_MS = 15_000
 const NETWORK_ERROR_PATTERN =
   /network|connect|timed out|timeout|dns|econn|enotfound|socket|offline|error sending request|failed to fetch/i
 
@@ -93,6 +93,10 @@ export const useUpdaterStore = defineStore('updater', () => {
    */
   async function check({ silent = false }: { silent?: boolean } = {}): Promise<boolean> {
     if (!canCheck.value) return false
+    // 已有检查/下载/安装在进行时直接忽略，避免并发请求互相覆盖 pending
+    if (phase.value === 'checking' || phase.value === 'downloading' || phase.value === 'installing') {
+      return false
+    }
 
     phase.value = 'checking'
     errorCode.value = ''
@@ -101,7 +105,7 @@ export const useUpdaterStore = defineStore('updater', () => {
     releaseDate.value = ''
 
     try {
-      pending = await checkForUpdates({ timeout: CHECK_TIMEOUT_SECONDS })
+      pending = await checkForUpdates({ timeout: CHECK_TIMEOUT_MS })
       if (!pending) {
         pending = null
         phase.value = 'latest'
@@ -125,6 +129,8 @@ export const useUpdaterStore = defineStore('updater', () => {
    * 下载并安装（仅安装版调用）。安装阶段应用会被关闭，不会返回。
    */
   async function install() {
+    // 兜底：只有 NSIS 安装版才允许执行安装，便携版/未知渠道一律不下载不安装
+    if (channel.value !== 'installed') return
     if (!pending) return
 
     phase.value = 'downloading'

@@ -70,7 +70,8 @@ jobs:
           prerelease: false
           includeDebug: false
           includeRelease: true
-          includeUpdaterJson: true
+          # 只有 Windows 需要 latest.json；三平台同时上传会并发覆盖，导致条目丢失
+          includeUpdaterJson: ${{ matrix.platform == 'windows-latest' }}
           updaterJsonPreferNsis: true
           args: ${{ matrix.platform == 'windows-latest' && '--bundles nsis' || '' }}
 

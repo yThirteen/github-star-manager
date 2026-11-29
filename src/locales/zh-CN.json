@@ -479,7 +479,7 @@
     "upToDate": "已是最新版本",
     "retry": "重试",
     "error": {
-      "network": "检查更新失败，请检查网络后重试",
+      "network": "网络请求失败，请检查网络后重试",
       "generic": "更新失败：{message}"
     }
   },

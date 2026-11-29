@@ -88,7 +88,7 @@ pnpm build:multilang
 
 ### 6. 应用内更新与发版
 
-Windows 安装版（NSIS）通过 `https://github.com/yThirteen/github-star-manage/releases/latest/download/latest.json` 检查更新；draft / prerelease 不会被 `releases/latest` 命中，必须发布正式版。更新包为 NSIS 安装包，下载后静默安装（`/P /R`）并自动重启；Windows 不再产出 MSI。
+Windows 安装版（NSIS）通过 `https://github.com/yThirteen/github-star-manage/releases/latest/download/latest.json` 检查更新；draft / prerelease 不会被 `releases/latest` 命中，必须发布正式版。更新包为 NSIS 安装包，下载后以 passive 模式安装（`/P /R`，带进度条）并自动重启；CI 发布产物不再产出 MSI（本地 `pnpm tauri build` 仍按 `targets: all` 可能生成）。
 
 仓库 Settings → Secrets and variables → Actions 需要配置：
 

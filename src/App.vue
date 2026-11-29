@@ -83,6 +83,8 @@ onMounted(async () => {
   if (!settings.autoCheckUpdates || !updater.canCheck) return
 
   window.setTimeout(async () => {
+    // 若用户已在启动检查前手动点了“检查更新”，跳过这次静默检查
+    if (updater.phase !== 'idle') return
     const found = await updater.check({ silent: true })
     if (!found) return
 
