@@ -480,7 +480,7 @@
     "retry": "Retry",
     "error": {
       "network": "Network request failed. Please check your connection and try again.",
-      "generic": "Update failed: {message}"
+      "generic": "Operation failed: {message}"
     }
   },
   "groupList": {

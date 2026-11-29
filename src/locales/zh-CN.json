@@ -480,7 +480,7 @@
     "retry": "重试",
     "error": {
       "network": "网络请求失败，请检查网络后重试",
-      "generic": "更新失败：{message}"
+      "generic": "操作失败：{message}"
     }
   },
   "groupList": {
