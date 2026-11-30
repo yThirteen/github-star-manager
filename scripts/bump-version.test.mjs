@@ -40,3 +40,15 @@ test('readVersion 能从四种文件读出当前版本', () => {
 test('非法版本号被拒绝', () => {
   assert.throws(() => replaceVersion('package.json', '{"version":"1.0.0"}', '1.2'), /格式非法/)
 })
+
+test('CRLF 检出（Windows CI）也能读写版本', () => {
+  const toml = '[package]\r\nname = "github-star-manager"\r\nversion = "1.0.0"\r\n\r\n[dependencies]\r\ntauri = "2.9.2"\r\n'
+  assert.equal(readVersion('Cargo.toml', toml), '1.0.0')
+  assert.match(replaceVersion('Cargo.toml', toml, '1.2.3'), /version = "1\.2\.3"\r\n/)
+
+  const lock = '[[package]]\r\nname = "dep"\r\nversion = "9.9.9"\r\n\r\n[[package]]\r\nname = "github-star-manager"\r\nversion = "1.0.0"\r\n'
+  assert.equal(readVersion('Cargo.lock', lock), '1.0.0')
+  const replaced = replaceVersion('Cargo.lock', lock, '1.2.3')
+  assert.match(replaced, /name = "github-star-manager"\r\nversion = "1\.2\.3"\r\n/)
+  assert.match(replaced, /name = "dep"\r\nversion = "9\.9\.9"/)
+})

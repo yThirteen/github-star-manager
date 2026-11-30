@@ -40,12 +40,13 @@ export function readVersion(kind, content) {
     return JSON.parse(content).version
   }
   if (kind === 'Cargo.toml') {
-    const match = packageSection(content).match(/\nversion = "([^"]*)"/)
+    const match = packageSection(content).match(/\r?\nversion = "([^"]*)"/)
     if (!match) throw new Error('Cargo.toml 的 [package] 段缺少 version')
     return match[1]
   }
   if (kind === 'Cargo.lock') {
-    const match = content.match(/name = "github-star-manager"\nversion = "([^"]*)"/)
+    // CI 在 Windows 上以 CRLF 检出（core.autocrlf=true），这里必须容忍 \r\n
+    const match = content.match(/name = "github-star-manager"\r?\nversion = "([^"]*)"/)
     if (!match) throw new Error(`Cargo.lock 中找不到 ${PACKAGE_NAME} 的版本`)
     return match[1]
   }
@@ -62,13 +63,13 @@ export function replaceVersion(kind, content, next) {
   }
   if (kind === 'Cargo.toml') {
     const section = packageSection(content)
-    const replacedSection = section.replace(/(\nversion = ")[^"]*(")/, `$1${next}$2`)
+    const replacedSection = section.replace(/(\r?\nversion = ")[^"]*(")/, `$1${next}$2`)
     if (replacedSection === section) throw new Error('Cargo.toml 的 [package] 段没有 version 字段')
     return content.replace(section, replacedSection)
   }
   if (kind === 'Cargo.lock') {
     const replaced = content.replace(
-      /(name = "github-star-manager"\nversion = ")[^"]*(")/,
+      /(name = "github-star-manager"\r?\nversion = ")[^"]*(")/,
       `$1${next}$2`,
     )
     if (replaced === content) throw new Error(`Cargo.lock 中找不到 ${PACKAGE_NAME} 的版本`)
