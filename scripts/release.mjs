@@ -7,7 +7,7 @@ import { stdin, stdout } from 'node:process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const PNPM = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
+const IS_WINDOWS = process.platform === 'win32'
 
 const USAGE =
   '用法：pnpm release <x.y.z> [--push] [--merge-back] [--skip-checks] [--dry-run] [--remote <name>] [--yes]'
@@ -115,6 +115,27 @@ export function printPlan({ version, remote, push, mergeBack, skipChecks }) {
 export function readCurrentVersion(root = ROOT) {
   const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
   return String(pkg.version)
+}
+
+// Windows 上 pnpm 是 .cmd 包装脚本，Node 18+ 直接 spawn 会报 EINVAL，
+// 必须经 cmd.exe /c 调用；POSIX 上直接执行 pnpm 即可。
+export function quoteCmdArg(arg) {
+  return /[\s"&|<>^()]/.test(arg) ? `"${arg.replace(/"/g, '""')}"` : arg
+}
+
+export function pnpmInvocation(args, platform = process.platform, comspec = process.env.ComSpec) {
+  if (platform === 'win32') {
+    return {
+      cmd: comspec || 'cmd.exe',
+      args: ['/d', '/s', '/c', ['pnpm', ...args.map(quoteCmdArg)].join(' ')],
+    }
+  }
+  return { cmd: 'pnpm', args }
+}
+
+function runPnpm(args, options) {
+  const invocation = pnpmInvocation(args)
+  return run(invocation.cmd, invocation.args, options)
 }
 
 function run(cmd, args, { cwd = ROOT, capture = false, allowFail = false } = {}) {
@@ -226,9 +247,9 @@ async function main() {
 
     if (!skipChecks) {
       console.log('\n▶ 运行检查（--skip-checks 可跳过）')
-      run(PNPM, ['test:version'])
+      runPnpm(['test:version'])
       run('cargo', ['test'], { cwd: path.join(ROOT, 'src-tauri') })
-      run(PNPM, ['build'])
+      runPnpm(['build'])
     }
 
     console.log('\n▶ 提交并打 tag')

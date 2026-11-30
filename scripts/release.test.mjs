@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  branchName, compareVersions, parseArgs, printPlan, rollbackHints, tagName, validateVersion,
+  branchName, compareVersions, parseArgs, pnpmInvocation, printPlan, quoteCmdArg, rollbackHints, tagName, validateVersion,
 } from './release.mjs'
 
 test('compareVersions 按数字比较', () => {
@@ -48,4 +48,20 @@ test('printPlan 输出完整步骤且不含 push 默认', () => {
   assert.ok(lines.some((l) => l.includes('cargo test')))
   assert.ok(lines.some((l) => l.includes('git tag -a v1.2.0')))
   assert.ok(!lines.some((l) => l.includes('git push')))
+})
+
+test('pnpmInvocation 在 Windows 经 cmd.exe 调用', () => {
+  const invocation = pnpmInvocation(['test:version'], 'win32', 'C:\\Windows\\System32\\cmd.exe')
+  assert.equal(invocation.cmd, 'C:\\Windows\\System32\\cmd.exe')
+  assert.deepEqual(invocation.args, ['/d', '/s', '/c', 'pnpm test:version'])
+})
+
+test('pnpmInvocation 在 POSIX 直接调用 pnpm', () => {
+  assert.deepEqual(pnpmInvocation(['build'], 'linux'), { cmd: 'pnpm', args: ['build'] })
+})
+
+test('quoteCmdArg 只给需要转义的参数加引号', () => {
+  assert.equal(quoteCmdArg('test:version'), 'test:version')
+  assert.equal(quoteCmdArg('a b'), '"a b"')
+  assert.equal(quoteCmdArg('a&b'), '"a&b"')
 })
