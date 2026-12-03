@@ -1,6 +1,6 @@
 [package]
 name = "github-star-manager"
-version = "1.2.0"
+version = "1.0.0"
 description = "极简 GitHub Star 桌面管理器"
 authors = ["you"]
 license = ""
