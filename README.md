@@ -4,7 +4,7 @@
 
 
 ## 使用说明
-可以直接使用 [Releases](https://github.com/yThirteen/github-star-manage/releases) 中的便携版(portable)版本，或者使用可执行安装包。
+可以直接使用 [Releases](https://github.com/yThirteen/github-star-manager/releases) 中的便携版(portable)版本，或者使用可执行安装包。
 
 安装版（NSIS）支持应用内自动更新：启动后自动检查，也可以手动点“设置 → 关于应用 → 检查更新”，下载完成后应用会自动安装并重启。便携版不会执行安装，检查更新只会打开发布页；下载新的 zip 后覆盖 exe，保留同目录的 `data/` 文件夹即可保留数据。
 
@@ -60,7 +60,7 @@
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=yThirteen/github-star-manage&type=date&legend=top-left)](https://www.star-history.com/#yThirteen/github-star-manage&type=date&legend=top-left)
+[![Star History Chart](https://api.star-history.com/svg?repos=yThirteen/github-star-manager&type=date&legend=top-left)](https://www.star-history.com/#yThirteen/github-star-manager&type=date&legend=top-left)
 
 ## 许可证
 

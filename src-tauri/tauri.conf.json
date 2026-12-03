@@ -64,7 +64,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYxMzQ4MDdFODQxRjBGRjAKUldUd0R4K0Vmb0EwOFdsaGNzSXVTR2tadmxEZ1liZ2w2YThaM1AwN2lQNmNwQ0lpSTZyVno3WmIK",
       "endpoints": [
-        "https://github.com/yThirteen/github-star-manage/releases/latest/download/latest.json"
+        "https://github.com/yThirteen/github-star-manager/releases/latest/download/latest.json"
       ]
     }
   }

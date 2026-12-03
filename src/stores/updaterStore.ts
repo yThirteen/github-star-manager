@@ -23,7 +23,7 @@ export type UpdatePhase =
 export type UpdateErrorCode = '' | 'network' | 'generic'
 
 export const RELEASES_URL =
-  'https://github.com/yThirteen/github-star-manage/releases/latest'
+  'https://github.com/yThirteen/github-star-manager/releases/latest'
 
 // tauri-plugin-updater 的 check.timeout 单位是毫秒
 const CHECK_TIMEOUT_MS = 15_000
